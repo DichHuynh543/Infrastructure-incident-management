@@ -1,0 +1,112 @@
+extends ./work.pug
+
+block body
+  .container.mt-5
+    h1.text-center.text-success.mb-4 Lịch sử công việc đã hoàn thành của #{technicianName}
+
+    if tasks.length > 0
+      table.table.table-striped.table-bordered
+        thead.thead-dark
+          tr
+            th Mã nhiệm vụ
+            th Mô tả
+            th Vị trí
+            th Ảnh báo cáo
+            th Chi tiết báo cáo
+            th Ngày hoàn thành
+            th Ngày phản hồi
+            th Đánh giá của quản lý
+            th Đánh giá thời gian xử lý
+            th Chi tiết đánh giá
+            th Hành động
+        tbody
+          each task in tasks
+            tr
+              td #{task.issue_id}
+              td #{task.description || 'Không có mô tả'}
+              td #{task.location || 'Không có vị trí'}
+              td
+                if task.resolved_image
+                  img.img-thumbnail(src=task.resolved_image, alt="Ảnh báo cáo", width="200px", height="200px")
+                else
+                  span.text-secondary Không có ảnh
+              td #{task.report_description || 'Không có báo cáo'}
+              td #{task.resolved_at ? new Date(task.resolved_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Không rõ'}
+              td #{task.response_date ? new Date(task.response_date).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Không rõ'}
+              td(style=`background-color: ${
+                task.quality_evaluation === 'Rất tốt' ? '#28a745' : 
+                task.quality_evaluation === 'Tốt' ? '#ffc107' : 
+                task.quality_evaluation === 'Trung bình' ? '#17a2b8' : 
+                task.quality_evaluation === 'Kém' ? '#dc3545' : 
+                'transparent'}; color: white;`) #{task.quality_evaluation || ''}
+              td(style=`background-color: ${
+                task.time_evaluation === 'Rất tốt' ? '#28a745' :  
+                task.time_evaluation === 'Đạt' ? '#17a2b8' : 
+                task.time_evaluation === 'Chậm trễ' ? '#dc3545' : 
+                'transparent'}; color: white;`) #{task.quality_evaluation || ''}
+              td #{task.admin_comment || ''}
+              td
+                button.btn.btn-primary.btn-sm.mr-2(
+                  data-toggle="modal"
+                  data-target=`#editModal-${task.issue_id}`
+                ) Sửa
+                button.btn.btn-danger.btn-sm(
+                  data-task-id=task.issue_id
+                  button-delete
+                ) Xóa
+
+      // Modal sửa báo cáo
+      each task in tasks
+        div.modal.fade(id=`editModal-${task.issue_id}`, tabindex="-1", role="dialog")
+          div.modal-dialog(role="document")
+            div.modal-content
+              div.modal-header
+                h5.modal-title Sửa báo cáo sự cố
+                button.close(type="button", data-dismiss="modal", aria-label="Close")
+                  span(aria-hidden="true") &times;
+              div.modal-body
+                form(action=`/tech/home/assignedTask/${task.issue_id}/report`, method="POST", enctype="multipart/form-data")
+                  .form-group
+                    label(for="report_description") Nội dung báo cáo
+                    textarea.form-control#reportDescription(
+                      name="report_description",
+                      rows="3",
+                      required
+                    ) #{task.report_description || ''}
+                  .form-group
+                    label(for="resolved_image") Ảnh báo cáo hiện tại
+                    if task.resolved_image
+                      img.img-thumbnail(
+                        src=task.resolved_image,
+                        alt="Ảnh báo cáo hiện tại",
+                        width="200px",
+                        height="200px"
+                      )
+                    else
+                      span.text-secondary Không có ảnh báo cáo
+                  .form-group
+                    label(for="resolved_image") Ảnh báo cáo mới (tùy chọn)
+                    input.form-control-file#resolvedImage(type="file" name="resolved_image")
+                  .form-group
+                    label(for="resolved_at") Thời gian giải quyết
+                    input.form-control#resolvedAt(
+                      type="datetime-local",
+                      name="resolved_at",
+                      value=task.resolved_at ? new Date(task.resolved_at).toISOString().slice(0, -1) : '',
+                      required
+                    )
+                  button.btn.btn-primary.btn-block(type="submit") Cập nhật báo cáo
+
+
+    else
+      .alert.alert-warning.text-center.mt-4 Không có công việc nào đã hoàn thành!
+
+  form(
+    action=""
+    method="POST"
+    id="form-delete-task"
+    data-path=`/tech/home/${userId}/delete-task`
+  )
+
+  script(src="/tech/js/history.js")
+

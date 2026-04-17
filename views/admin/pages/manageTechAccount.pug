@@ -1,0 +1,79 @@
+extends ../layouts/default.pug 
+
+block main 
+  .card-header(style="font-size: 20px; font-weight: bold; margin-bottom: 10px;") Thông tin kỹ thuật viên 
+  .card-header-btn
+      .col-4 
+        a(
+          href=`/user/home/${userId}/reportIssue`
+          class="btn btn-outline-success"
+        ) + Tạo mới tài khoản kỹ thuật
+  .container.mt-4
+    .row.g-3
+      each user in listTech
+        .col-md-6.d-flex
+          .card.mb-4.shadow-sm.w-100
+            .d-flex.justify-content-center
+              img.card-img-top.img-fluid(
+                src=(user.Account.avatar && user.Account.avatar.trim() !== "") ? user.Account.avatar : "/home/images/avatar.png"
+                style="height: 150px; width: 150px; object-fit: cover; border-radius: 50%;"
+              )
+            .card-body
+              h5.card-title.text-center #{user.name}
+              p.card-text
+                strong Mã số nhân viên:
+                | #{user.technician_id}
+              p.card-text
+                strong Số điện thoại:
+                | #{user.phonenumber}
+              p.card-text
+                strong Email:
+                | #{user.Account.email}
+              p.card-text
+                strong Chuyên môn:
+                | #{user.expertise}
+              p.card-text
+                strong Ngày ký hợp đồng:
+                | #{user.employment_date}
+              p.card-text
+                strong Trạng thái tài khoản:
+                if(user.Account.status == 'Active')
+                  a(
+                    href="javascript:"
+                    class="badge badge-success"
+                    data-status=user.Account.status 
+                    data-id=user.technician_id
+                    button-change-status
+                  ) Đang hoạt động
+                else
+                  a(
+                    href="javascript:"
+                    class="badge badge-danger"
+                    data-status=user.Account.status
+                    data-id=user.technician_id 
+                    button-change-status
+                  ) Dừng hoạt động
+              a.btn.btn-primary.btn-sm(href=`/technician/${user.technician_id}`) Sửa
+              a.btn.btn-danger.btn-sm(
+                data-id=user.technician_id
+                data-accountId=user.Account.account_id
+                button-delete 
+                ) Xóa
+
+  //- form thay đổi trạng thái tài khoản
+  form(
+    action=""
+    method="POST"
+    id="form-change-status"
+    data-path=`/admin/home/${userId}/change-statusTech`
+  )
+
+  //- form xóa tài khoản
+  form(
+    action=""
+    method="POST"
+    id="form-delete-product"
+    data-path=`/admin/home/${userId}/deleteTech`
+  )
+
+  script(src="/admin/js/manageTech.js")
